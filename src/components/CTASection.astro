@@ -1,0 +1,71 @@
+---
+interface Props {
+  headline?: string;
+  text?: string;
+  variant?: 'dark' | 'accent';
+}
+
+const {
+  headline = "Ready to Get Your Repairs Done Right?",
+  text = "Stop letting small repairs pile up. Bundle your projects into one visit and save time and hassle.",
+  variant = 'dark'
+} = Astro.props;
+
+const phone = '(617) 555-0147';
+---
+
+<section class:list={['cta-section', `cta-section--${variant}`]}>
+  <div class="container text-center">
+    <h2 class="cta-section__headline">{headline}</h2>
+    <p class="cta-section__text">{text}</p>
+    <div class="btn-group cta-section__actions">
+      <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} class="btn btn--white btn--large">Call {phone}</a>
+      <a href="/contact/" class:list={['btn', 'btn--large', variant === 'dark' ? 'btn--secondary-white' : 'btn--secondary']}>Request Estimate</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-section {
+    padding: var(--space-4xl) 0;
+  }
+
+  .cta-section--dark {
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  .cta-section--accent {
+    background: var(--brick);
+    color: var(--white);
+  }
+
+  .cta-section__headline {
+    color: var(--white);
+    margin-bottom: var(--space-md);
+  }
+
+  .cta-section__text {
+    font-size: 1.15rem;
+    opacity: 0.9;
+    max-width: 580px;
+    margin: 0 auto var(--space-2xl);
+    line-height: 1.7;
+  }
+
+  .cta-section__actions {
+    justify-content: center;
+  }
+
+  .btn--secondary-white {
+    background: transparent;
+    color: var(--white);
+    border-color: rgba(255,255,255,0.4);
+  }
+
+  .btn--secondary-white:hover {
+    background: var(--white);
+    color: var(--navy);
+    border-color: var(--white);
+  }
+</style>

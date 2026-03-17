@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CTASection from '../components/CTASection.astro';
+---
+
+<BaseLayout
+  title="About Handyman Boston"
+  description="Learn about Handyman Boston — over 20 years of experience repairing and maintaining homes, condos, and apartments throughout Greater Boston. Licensed, insured, and committed to quality work."
+>
+  <Breadcrumbs crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'About' },
+  ]} />
+
+  <Hero
+    headline="About Handyman Boston"
+    subheadline="Over 20 years of skilled repair work for Boston-area homes."
+    variant="page"
+    showCta={false}
+  />
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="prose">
+        <h2>Skilled Repairs for Boston's Unique Homes</h2>
+        <p>Handyman Boston was founded on a straightforward idea: homeowners in the Boston area deserve a reliable, skilled handyman who shows up on time, communicates clearly, and does quality work.</p>
+        <p>With more than two decades of experience working on Greater Boston homes, we've developed a deep understanding of the housing stock that makes this area unique. From plaster walls in pre-war brownstones to tight spaces in triple-deckers, from condo association rules to the September 1 turnover rush — we've handled it all, and we understand the particular challenges that come with maintaining homes in this market.</p>
+
+        <h2>What We Believe</h2>
+        <p><strong>Repair before replace.</strong> Whenever possible, we prefer to repair existing materials rather than rip them out. This is especially important in older homes where original trim, plaster, and hardware have character that can't be replicated with off-the-shelf replacements.</p>
+        <p><strong>Clear communication.</strong> You'll know what the work will cost before we start. If we discover something unexpected, we'll discuss it with you before proceeding. No surprises.</p>
+        <p><strong>Respect for your space.</strong> We protect your floors, clean up thoroughly, and treat your home with care. This isn't just politeness — it's professionalism.</p>
+        <p><strong>Honest recommendations.</strong> We'll tell you if a repair isn't worth doing, if something is beyond our scope, or if you'd be better served by a specialist. Our goal is to earn your trust, not maximize a single invoice.</p>
+
+        <h2>Our Experience</h2>
+        <p>Over the years, we've worked in every type of Boston-area property: Beacon Hill townhouses, South End condos, Somerville triple-deckers, Cambridge Victorians, Brookline colonials, and Newton family homes. We've completed thousands of individual repairs — from small fixes to multi-day punch lists.</p>
+        <p>Common projects include plaster and drywall repair, door alignment and hardware, trim carpentry, deck maintenance, window repairs, condo unit fixes, apartment turnover work, and general maintenance tasks for homeowners and property managers alike.</p>
+
+        <h2>Licensed and Insured</h2>
+        <p>We carry full liability insurance for your protection. Our work is covered, and we stand behind every repair.</p>
+
+        <h2>Serving Greater Boston</h2>
+        <p>We provide handyman services throughout Boston, Cambridge, Somerville, Brookline, and Newton. If you have a repair that needs doing — or a list of them — we'd be glad to take a look.</p>
+      </div>
+    </div>
+  </section>
+
+  <CTASection
+    headline="Have a Repair in Mind?"
+    text="Give us a call or send a message. We'll provide a clear estimate and schedule the work at a time that works for you."
+  />
+</BaseLayout>

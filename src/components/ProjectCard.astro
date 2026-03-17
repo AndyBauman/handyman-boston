@@ -1,0 +1,64 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  location: string;
+  type: string;
+  services: string[];
+}
+
+const { title, description, location, type, services } = Astro.props;
+---
+
+<div class="project-card card">
+  <div class="project-card__header">
+    <h3 class="project-card__title">{title}</h3>
+    <span class="project-card__location">{location} · {type}</span>
+  </div>
+  <p class="project-card__desc">{description}</p>
+  <div class="project-card__tags">
+    {services.map((s) => (
+      <span class="project-card__tag">{s}</span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .project-card__header {
+    margin-bottom: var(--space-md);
+  }
+
+  .project-card__title {
+    font-size: 1.1rem;
+    margin-bottom: var(--space-xs);
+  }
+
+  .project-card__location {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  .project-card__desc {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: var(--space-md);
+  }
+
+  .project-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .project-card__tag {
+    background: var(--light-gray);
+    color: var(--navy);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+</style>

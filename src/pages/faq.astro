@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import FAQAccordion from '../components/FAQAccordion.astro';
+import CTASection from '../components/CTASection.astro';
+import { getCollection } from 'astro:content';
+
+const allFaqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order);
+
+const categories = [
+  { key: 'pricing', label: 'Pricing & Estimates' },
+  { key: 'scheduling', label: 'Scheduling & Availability' },
+  { key: 'services', label: 'Services & Capabilities' },
+  { key: 'condo', label: 'Condo Repairs' },
+  { key: 'apartment', label: 'Apartment & Rental Properties' },
+  { key: 'landlord', label: 'Landlord Services' },
+  { key: 'historic', label: 'Historic Homes & Older Buildings' },
+  { key: 'materials', label: 'Materials & Quality' },
+  { key: 'process', label: 'Our Process' },
+  { key: 'areas', label: 'Service Areas' },
+  { key: 'general', label: 'General Questions' },
+];
+
+const faqsByCategory = categories
+  .map(cat => {
+    const faqs = allFaqs.filter(f => f.data.category === cat.key);
+    return { ...cat, faqs };
+  })
+  .filter(cat => cat.faqs.length > 0);
+
+const allFaqItems = await Promise.all(
+  allFaqs.map(async (faq) => ({
+    question: faq.data.question,
+    answer: faq.body ?? '',
+  }))
+);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: allFaqItems.map(f => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="FAQ — Handyman Boston"
+  description="Answers to frequently asked questions about handyman services in Boston. Pricing, scheduling, service areas, condo repairs, historic home work, and more."
+  schema={[faqSchema]}
+>
+  <Breadcrumbs crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'FAQ' },
+  ]} />
+
+  <Hero
+    headline="Frequently Asked Questions"
+    subheadline="Honest answers to the questions Boston homeowners, condo owners, and property managers ask most often."
+    variant="page"
+    showCta={false}
+  />
+
+  <section class="section">
+    <div class="container">
+      <nav class="faq-nav" aria-label="FAQ categories">
+        <ul class="faq-nav__list">
+          {faqsByCategory.map(cat => (
+            <li><a href={`#${cat.key}`}>{cat.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      {faqsByCategory.map(async (cat) => {
+        const items = await Promise.all(
+          cat.faqs.map(async (faq) => ({
+            question: faq.data.question,
+            answer: faq.body ?? '',
+          }))
+        );
+        return (
+          <div class="faq-category" id={cat.key}>
+            <h2>{cat.label}</h2>
+            <hr class="divider" />
+            <FAQAccordion faqs={items} />
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <CTASection
+    headline="Still Have Questions?"
+    text="Give us a call or send a message. We're happy to answer any questions about your specific project."
+  />
+</BaseLayout>
+
+<style>
+  .faq-nav {
+    margin-bottom: var(--space-3xl);
+    padding: var(--space-lg);
+    background: var(--light-gray);
+    border-radius: var(--radius-lg);
+  }
+
+  .faq-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
+    list-style: none;
+  }
+
+  .faq-nav__list a {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-md);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--navy);
+    transition: all var(--transition);
+  }
+
+  .faq-nav__list a:hover {
+    background: var(--navy);
+    color: var(--white);
+    border-color: var(--navy);
+  }
+
+  .faq-category {
+    margin-bottom: var(--space-3xl);
+    scroll-margin-top: 100px;
+  }
+
+  .faq-category h2 {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-xs);
+  }
+
+  .faq-category .divider {
+    margin-bottom: var(--space-lg);
+  }
+</style>

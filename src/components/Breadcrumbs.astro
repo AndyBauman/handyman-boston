@@ -1,0 +1,77 @@
+---
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  crumbs: Crumb[];
+}
+
+const { crumbs } = Astro.props;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((crumb, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: crumb.label,
+    ...(crumb.href ? { item: `https://www.handyman-boston.com${crumb.href}` } : {}),
+  })),
+};
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <div class="container">
+    <ol class="breadcrumbs__list">
+      {crumbs.map((crumb, i) => (
+        <li class="breadcrumbs__item">
+          {crumb.href && i < crumbs.length - 1 ? (
+            <a href={crumb.href}>{crumb.label}</a>
+          ) : (
+            <span aria-current="page">{crumb.label}</span>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+<style>
+  .breadcrumbs {
+    background: var(--lighter-gray);
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    font-size: 0.85rem;
+    gap: var(--space-xs);
+  }
+
+  .breadcrumbs__item + .breadcrumbs__item::before {
+    content: '/';
+    margin-right: var(--space-xs);
+    color: var(--text-secondary);
+    opacity: 0.5;
+  }
+
+  .breadcrumbs__item a {
+    color: var(--text-secondary);
+  }
+
+  .breadcrumbs__item a:hover {
+    color: var(--accent);
+  }
+
+  .breadcrumbs__item span {
+    color: var(--navy);
+    font-weight: 600;
+  }
+</style>

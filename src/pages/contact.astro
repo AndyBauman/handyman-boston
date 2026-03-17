@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactForm from '../components/ContactForm.astro';
+import FAQAccordion from '../components/FAQAccordion.astro';
+import { getCollection } from 'astro:content';
+
+const allFaqs = await getCollection('faqs');
+const contactFaqs = allFaqs
+  .filter(f => ['pricing', 'scheduling', 'process', 'general'].includes(f.data.category))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 12);
+
+const faqItems = await Promise.all(
+  contactFaqs.map(async (faq) => ({
+    question: faq.data.question,
+    answer: faq.body ?? '',
+  }))
+);
+---
+
+<BaseLayout
+  title="Contact — Handyman Boston"
+  description="Request a free estimate for handyman services in Boston, Cambridge, Somerville, Brookline, or Newton. Call (617) 555-0147 or submit our online form."
+>
+  <Breadcrumbs crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Contact' },
+  ]} />
+
+  <Hero
+    headline="Contact Us"
+    subheadline="Request a free estimate or ask a question. We typically respond within a few hours on business days."
+    variant="page"
+    showCta={false}
+  />
+
+  <section class="section">
+    <div class="container">
+      <ContactForm />
+    </div>
+  </section>
+
+  {faqItems.length > 0 && (
+    <section class="section section--gray">
+      <div class="container">
+        <div class="section-header">
+          <h2>Common Questions</h2>
+          <hr class="divider divider--center" />
+        </div>
+        <FAQAccordion faqs={faqItems} showSchema={true} />
+      </div>
+    </section>
+  )}
+</BaseLayout>

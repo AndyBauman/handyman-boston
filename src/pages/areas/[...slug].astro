@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import FAQAccordion from '../../components/FAQAccordion.astro';
+import CTASection from '../../components/CTASection.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const areas = await getCollection('areas');
+  return areas.map((area) => ({
+    params: { slug: area.id },
+    props: { area },
+  }));
+}
+
+const { area } = Astro.props;
+const { Content } = await render(area);
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+
+const allFaqs = await getCollection('faqs');
+const areaFaqs = allFaqs
+  .filter(f => ['areas', 'pricing', 'scheduling', 'services', 'general'].includes(f.data.category))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 12);
+
+const faqItems = await Promise.all(
+  areaFaqs.map(async (faq) => ({
+    question: faq.data.question,
+    answer: faq.body ?? '',
+  }))
+);
+
+const cityName = area.data.title.replace('Handyman Services in ', '');
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: `Handyman Services in ${cityName}`,
+  description: area.data.description,
+  provider: { '@id': 'https://www.handyman-boston.com/#business' },
+  areaServed: {
+    '@type': 'City',
+    name: cityName,
+    addressRegion: 'MA',
+  },
+};
+---
+
+<BaseLayout
+  title={area.data.title}
+  description={area.data.description}
+  schema={[schema]}
+>
+  <Breadcrumbs crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Service Areas', href: '/areas/' },
+    { label: cityName },
+  ]} />
+
+  <Hero
+    headline={area.data.headline}
+    subheadline={area.data.description}
+    variant="page"
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="area-layout">
+        <div class="prose">
+          <Content />
+          {area.data.neighborhoods && area.data.neighborhoods.length > 0 && (
+            <>
+              <h2>Neighborhoods We Serve in {cityName}</h2>
+              <ul class="neighborhood-list">
+                {area.data.neighborhoods.map((n: string) => (
+                  <li>{n}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+        <aside class="area-sidebar">
+          <div class="sidebar-block">
+            <h3>Get an Estimate in {cityName}</h3>
+            <p>Tell us about your repair needs and we'll provide a clear estimate.</p>
+            <a href="/contact/" class="btn btn--primary" style="width: 100%;">Get Free Estimate</a>
+            <a href="tel:6175550147" class="btn btn--secondary" style="width: 100%; margin-top: var(--space-sm);">Call (617) 555-0147</a>
+          </div>
+          <div class="sidebar-block">
+            <h3>Other Areas</h3>
+            <ul class="sidebar-links">
+              <li><a href="/areas/boston/">Boston</a></li>
+              <li><a href="/areas/cambridge/">Cambridge</a></li>
+              <li><a href="/areas/somerville/">Somerville</a></li>
+              <li><a href="/areas/brookline/">Brookline</a></li>
+              <li><a href="/areas/newton/">Newton</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--gray">
+    <div class="container">
+      <div class="section-header">
+        <h2>Services Available in {cityName}</h2>
+        <hr class="divider divider--center" />
+      </div>
+      <div class="grid grid--4">
+        {services.map((service) => (
+          <ServiceCard
+            title={service.data.title.replace(/ in Boston$/, '')}
+            description={service.data.description.split('.')[0] + '.'}
+            href={`/services/${service.id}/`}
+            icon={service.data.icon}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {faqItems.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Common Questions About Handyman Services in {cityName}</h2>
+          <hr class="divider divider--center" />
+        </div>
+        <FAQAccordion faqs={faqItems} showSchema={true} />
+      </div>
+    </section>
+  )}
+
+  <CTASection
+    headline={`Need a Handyman in ${cityName}?`}
+    text={`Professional repairs for ${cityName} homes, condos, and apartments. Clear pricing and reliable service.`}
+  />
+</BaseLayout>
+
+<style>
+  .area-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: var(--space-3xl);
+    align-items: start;
+  }
+
+  .area-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    position: sticky;
+    top: 80px;
+  }
+
+  .sidebar-block {
+    background: var(--light-gray);
+    padding: var(--space-xl);
+    border-radius: var(--radius-lg);
+  }
+
+  .sidebar-block h3 {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: var(--space-md);
+    color: var(--navy);
+  }
+
+  .sidebar-block p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-md);
+  }
+
+  .sidebar-links {
+    list-style: none;
+  }
+
+  .sidebar-links li {
+    margin-bottom: var(--space-sm);
+  }
+
+  .sidebar-links a {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+  }
+
+  .sidebar-links a:hover {
+    color: var(--accent);
+  }
+
+  .neighborhood-list {
+    column-count: 2;
+    column-gap: var(--space-xl);
+  }
+
+  @media (max-width: 900px) {
+    .area-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .area-sidebar {
+      position: static;
+    }
+
+    .neighborhood-list {
+      column-count: 1;
+    }
+  }
+</style>

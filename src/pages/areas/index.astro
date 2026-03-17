@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import AreaCard from '../../components/AreaCard.astro';
+import CTASection from '../../components/CTASection.astro';
+import { getCollection } from 'astro:content';
+
+const areas = (await getCollection('areas')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Service Areas — Handyman Services in Greater Boston"
+  description="Professional handyman services in Boston, Cambridge, Somerville, Brookline, and Newton. Serving homes, condos, and apartments throughout the Greater Boston area."
+>
+  <Breadcrumbs crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Service Areas' },
+  ]} />
+
+  <Hero
+    headline="Service Areas"
+    subheadline="Professional handyman services throughout Greater Boston. We serve homeowners, condo owners, landlords, and property managers across these communities."
+    variant="page"
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid--3">
+        {areas.map((area) => {
+          const cityName = area.data.title.replace('Handyman Services in ', '');
+          return (
+            <AreaCard
+              name={cityName}
+              href={`/areas/${area.id}/`}
+              description={area.data.description}
+            />
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--gray">
+    <div class="container container--narrow text-center">
+      <h2>Outside Our Listed Areas?</h2>
+      <hr class="divider divider--center" />
+      <p class="text-secondary" style="margin-top: var(--space-md); margin-bottom: var(--space-xl);">
+        We primarily serve Boston, Cambridge, Somerville, Brookline, and Newton. If you're nearby but not in one of these areas, get in touch — we may still be able to help.
+      </p>
+      <a href="/contact/" class="btn btn--primary">Contact Us</a>
+    </div>
+  </section>
+
+  <CTASection />
+</BaseLayout>

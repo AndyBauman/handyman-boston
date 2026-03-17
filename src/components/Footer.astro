@@ -1,0 +1,151 @@
+---
+interface Props {
+  phone: string;
+}
+const { phone } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="footer no-print" role="contentinfo">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a href="/" class="footer__logo">
+          <span class="footer__logo-icon" aria-hidden="true">&#9670;</span>
+          <strong>Handyman</strong> Boston
+        </a>
+        <p>Professional repair and maintenance services for Boston-area homes, condos, and apartments. Experienced with historic brownstones, triple-deckers, and modern construction.</p>
+        <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} class="phone-link">{phone}</a>
+      </div>
+      <div class="footer__col">
+        <h3>Services</h3>
+        <ul>
+          <li><a href="/services/drywall-plaster-repair/">Drywall & Plaster Repair</a></li>
+          <li><a href="/services/door-repair/">Door Repair</a></li>
+          <li><a href="/services/trim-carpentry/">Trim Carpentry</a></li>
+          <li><a href="/services/deck-repair/">Deck Repair</a></li>
+          <li><a href="/services/condo-handyman/">Condo Repairs</a></li>
+          <li><a href="/services/apartment-turnover/">Apartment Turnover</a></li>
+          <li><a href="/services/punch-list/">Punch List Repairs</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h3>Service Areas</h3>
+        <ul>
+          <li><a href="/areas/boston/">Boston</a></li>
+          <li><a href="/areas/cambridge/">Cambridge</a></li>
+          <li><a href="/areas/somerville/">Somerville</a></li>
+          <li><a href="/areas/brookline/">Brookline</a></li>
+          <li><a href="/areas/newton/">Newton</a></li>
+        </ul>
+        <h3 class="footer__subhead">Company</h3>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/reviews/">Reviews</a></li>
+          <li><a href="/faq/">FAQ</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>&copy; {year} Handyman Boston. All rights reserved.</p>
+      <p>Licensed & Insured | Serving Greater Boston</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--navy);
+    color: rgba(255, 255, 255, 0.8);
+    padding: var(--space-4xl) 0 var(--space-xl);
+  }
+
+  .footer a {
+    color: rgba(255, 255, 255, 0.8);
+    transition: color var(--transition);
+  }
+
+  .footer a:hover {
+    color: var(--white);
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--space-3xl);
+  }
+
+  .footer__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    color: var(--white);
+    margin-bottom: var(--space-md);
+  }
+
+  .footer__logo:hover {
+    color: var(--white);
+  }
+
+  .footer__logo-icon {
+    color: var(--brick-light);
+  }
+
+  .footer__brand p {
+    margin-bottom: var(--space-md);
+    line-height: 1.7;
+    max-width: 380px;
+  }
+
+  .footer__brand .phone-link {
+    color: var(--white);
+  }
+
+  .footer__col h3 {
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: var(--space-md);
+  }
+
+  .footer__subhead {
+    margin-top: var(--space-xl);
+  }
+
+  .footer__col ul {
+    list-style: none;
+  }
+
+  .footer__col li {
+    margin-bottom: var(--space-sm);
+  }
+
+  .footer__col a {
+    font-size: 0.95rem;
+  }
+
+  .footer__bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    margin-top: var(--space-3xl);
+    padding-top: var(--space-xl);
+    text-align: center;
+    font-size: 0.85rem;
+    opacity: 0.7;
+  }
+
+  .footer__bottom p + p {
+    margin-top: var(--space-xs);
+  }
+
+  @media (max-width: 768px) {
+    .footer__grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-2xl);
+    }
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CTASection from '../components/CTASection.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Past Projects — Handyman Boston"
+  description="Examples of handyman work completed throughout Greater Boston. Plaster repair, door alignment, deck rebuilds, condo renovations, and more."
+>
+  <Breadcrumbs crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Projects' },
+  ]} />
+
+  <Hero
+    headline="Past Projects"
+    subheadline="A selection of repair and maintenance projects we've completed for Boston-area homeowners, condo owners, and property managers."
+    variant="page"
+    showCta={false}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid--2">
+        {projects.map((project) => (
+          <ProjectCard
+            title={project.data.title}
+            description={project.body ?? project.data.description}
+            location={project.data.location}
+            type={project.data.type}
+            services={project.data.services}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTASection
+    headline="Have a Similar Project?"
+    text="Whether it's a single repair or a full punch list, we're ready to help. Get a free estimate."
+  />
+</BaseLayout>

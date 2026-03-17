@@ -1,0 +1,59 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  href: string;
+  icon: string;
+}
+
+const { title, description, href, icon } = Astro.props;
+---
+
+<a href={href} class="service-card card">
+  <span class="service-card__icon" aria-hidden="true">{icon}</span>
+  <h3 class="service-card__title">{title}</h3>
+  <p class="service-card__desc">{description}</p>
+  <span class="service-card__link">Learn more →</span>
+</a>
+
+<style>
+  .service-card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: box-shadow var(--transition), transform var(--transition);
+  }
+
+  .service-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    color: var(--text-primary);
+  }
+
+  .service-card__icon {
+    font-size: 2rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .service-card__title {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    margin-bottom: var(--space-sm);
+    color: var(--navy);
+  }
+
+  .service-card__desc {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    flex-grow: 1;
+  }
+
+  .service-card__link {
+    margin-top: var(--space-md);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+</style>

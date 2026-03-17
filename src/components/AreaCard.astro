@@ -1,0 +1,51 @@
+---
+interface Props {
+  name: string;
+  href: string;
+  description: string;
+}
+
+const { name, href, description } = Astro.props;
+---
+
+<a href={href} class="area-card card">
+  <h3 class="area-card__name">{name}</h3>
+  <p class="area-card__desc">{description}</p>
+  <span class="area-card__link">View services →</span>
+</a>
+
+<style>
+  .area-card {
+    text-decoration: none;
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow var(--transition), transform var(--transition);
+  }
+
+  .area-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    color: var(--text-primary);
+  }
+
+  .area-card__name {
+    font-size: 1.25rem;
+    color: var(--navy);
+    margin-bottom: var(--space-sm);
+  }
+
+  .area-card__desc {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    flex-grow: 1;
+  }
+
+  .area-card__link {
+    margin-top: var(--space-md);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+</style>

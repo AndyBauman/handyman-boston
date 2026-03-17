@@ -1,0 +1,317 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import TrustBar from '../components/TrustBar.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import AreaCard from '../components/AreaCard.astro';
+import FAQAccordion from '../components/FAQAccordion.astro';
+import CTASection from '../components/CTASection.astro';
+import { getCollection } from 'astro:content';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const areas = (await getCollection('areas')).sort((a, b) => a.data.order - b.data.order);
+const testimonials = (await getCollection('testimonials')).sort((a, b) => a.data.order - b.data.order);
+const allFaqs = await getCollection('faqs');
+const homeFaqs = allFaqs
+  .filter(f => ['pricing', 'general', 'services', 'scheduling', 'process'].includes(f.data.category))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 15);
+
+const phone = '(617) 555-0147';
+
+const faqItems = homeFaqs.map((faq) => ({
+  question: faq.data.question,
+  answer: faq.body ?? '',
+}));
+
+const testimonialItems = await Promise.all(
+  testimonials.slice(0, 6).map(async (t) => {
+    const body = t.body ?? '';
+    return { ...t.data, quote: body };
+  })
+);
+---
+
+<BaseLayout
+  title="Handyman Boston — Reliable Repair Services for Boston Homes"
+  description="Professional handyman services in Boston, Cambridge, Somerville, Brookline & Newton. Expert repairs for brownstones, condos, triple-deckers, and historic homes. Licensed & insured."
+>
+  <Hero
+    headline="Reliable Handyman Services for Boston Homes"
+    subheadline="Skilled repair and maintenance for condos, brownstones, and historic homes throughout Greater Boston."
+    variant="home"
+  />
+
+  <TrustBar />
+
+  <!-- Problem/Solution Section -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Stop Letting Small Repairs Pile Up</h2>
+        <hr class="divider divider--center" />
+        <p>That sticking door. The crack in the plaster. The loose trim in the hallway. Small problems don't fix themselves — and in Boston's older homes, they tend to get worse. We handle the repairs you've been putting off, done right the first time.</p>
+      </div>
+      <div class="problem-grid grid grid--3">
+        <div class="problem-item">
+          <h3>One Call, Multiple Repairs</h3>
+          <p>Bundle your repair list into a single visit. It's more efficient for you and more cost-effective than calling someone for each individual fix.</p>
+        </div>
+        <div class="problem-item">
+          <h3>Clear Pricing, No Surprises</h3>
+          <p>You'll know the cost before the work begins. No hidden fees, no scope creep. If we discover something unexpected, we talk to you first.</p>
+        </div>
+        <div class="problem-item">
+          <h3>Respect for Your Home</h3>
+          <p>Drop cloths down, shoes off or covered, thorough cleanup. Your home is treated with the care it deserves — whether it's a Beacon Hill brownstone or a Somerville triple-decker.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="section section--gray">
+    <div class="container">
+      <div class="section-header">
+        <h2>Common Repairs We Handle</h2>
+        <hr class="divider divider--center" />
+        <p>From plaster cracks to deck repairs, we handle the skilled work that keeps Boston homes in good shape.</p>
+      </div>
+      <div class="grid grid--4">
+        {services.map((service) => (
+          <ServiceCard
+            title={service.data.title.replace(/ in Boston$/, '')}
+            description={service.data.description.split('.')[0] + '.'}
+            href={`/services/${service.id}/`}
+            icon={service.data.icon}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Boston Expertise -->
+  <section class="section">
+    <div class="container">
+      <div class="expertise-grid">
+        <div class="expertise-content">
+          <h2>Built for Boston Homes</h2>
+          <hr class="divider" />
+          <p>Boston's housing stock is unlike anywhere else. Plaster walls instead of drywall. Doors that stick because the building has settled for a century. Trim details that were crafted by hand and deserve proper repair, not replacement.</p>
+          <p>With over 20 years of experience working on Boston-area homes, we understand the quirks and craftsmanship of local construction. We've repaired plaster in Back Bay brownstones, aligned doors in Somerville triple-deckers, and maintained condos from Cambridge to Newton.</p>
+          <p>This isn't generic handyman work. It's skilled repair rooted in an understanding of how Boston homes are built.</p>
+          <a href="/about/" class="btn btn--secondary">Learn About Our Experience</a>
+        </div>
+        <div class="expertise-features">
+          <div class="expertise-feature">
+            <strong>Historic Plaster & Drywall</strong>
+            <p>Proper repair techniques for both — matching textures, feathering joints, skim coating.</p>
+          </div>
+          <div class="expertise-feature">
+            <strong>Older Door & Window Repair</strong>
+            <p>Alignment, hardware, weatherstripping, and sash cord replacement for vintage frames.</p>
+          </div>
+          <div class="expertise-feature">
+            <strong>Period Trim & Carpentry</strong>
+            <p>Matching existing profiles, repairing rather than replacing, preserving character.</p>
+          </div>
+          <div class="expertise-feature">
+            <strong>Condo & Multi-Family Experience</strong>
+            <p>Familiar with building rules, noise restrictions, elevator scheduling, and management coordination.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Trust Us -->
+  <section class="section section--dark">
+    <div class="container">
+      <div class="section-header">
+        <h2>Why Boston Homeowners Trust Us</h2>
+        <hr class="divider divider--center" />
+      </div>
+      <div class="grid grid--3">
+        <div class="trust-card">
+          <h3>Experienced & Skilled</h3>
+          <p>20+ years working on Boston-area homes. We've seen and repaired just about everything these buildings can throw at us.</p>
+        </div>
+        <div class="trust-card">
+          <h3>Licensed & Insured</h3>
+          <p>Full liability insurance for your protection. We take responsibility for our work and your property.</p>
+        </div>
+        <div class="trust-card">
+          <h3>Honest Communication</h3>
+          <p>If a repair isn't worth doing or is beyond our scope, we'll tell you. If something unexpected comes up, you'll know before we proceed.</p>
+        </div>
+        <div class="trust-card">
+          <h3>On Time, Every Time</h3>
+          <p>We show up when we say we will, finish when we say we will, and communicate proactively if anything changes.</p>
+        </div>
+        <div class="trust-card">
+          <h3>Clean & Professional</h3>
+          <p>Your home will be as clean when we leave as when we arrived. Drop cloths, dust management, thorough cleanup — every time.</p>
+        </div>
+        <div class="trust-card">
+          <h3>Stand Behind Our Work</h3>
+          <p>If you're not satisfied, we'll make it right. Our reputation in the Boston community matters more than any single job.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Service Areas -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Serving Greater Boston</h2>
+        <hr class="divider divider--center" />
+        <p>Professional handyman services throughout the Boston metro area.</p>
+      </div>
+      <div class="grid grid--3">
+        {areas.map((area) => (
+          <AreaCard
+            name={area.data.title.replace('Handyman Services in ', '')}
+            href={`/areas/${area.id}/`}
+            description={area.data.description.split('.')[0] + '.'}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section section--gray">
+    <div class="container">
+      <div class="section-header">
+        <h2>What Our Clients Say</h2>
+        <hr class="divider divider--center" />
+      </div>
+      <div class="grid grid--3">
+        {testimonialItems.map((t) => (
+          <TestimonialCard
+            name={t.name}
+            location={t.location}
+            rating={t.rating}
+            quote={t.quote}
+            service={t.service}
+          />
+        ))}
+      </div>
+      <div class="text-center" style="margin-top: var(--space-2xl);">
+        <a href="/reviews/" class="btn btn--secondary">Read More Reviews</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Frequently Asked Questions</h2>
+        <hr class="divider divider--center" />
+        <p>Honest answers to the questions Boston homeowners ask most.</p>
+      </div>
+      <FAQAccordion
+        faqs={faqItems.map(f => ({
+          question: f.question,
+          answer: f.answer,
+        }))}
+        showSchema={true}
+      />
+      <div class="text-center" style="margin-top: var(--space-2xl);">
+        <a href="/faq/" class="btn btn--secondary">View All FAQs</a>
+      </div>
+    </div>
+  </section>
+
+  <CTASection
+    headline="Ready to Get Your Repairs Done Right?"
+    text="Stop letting small repairs pile up. Bundle your projects into one visit and save time and hassle. Clear pricing before the work begins."
+  />
+</BaseLayout>
+
+<style>
+  .problem-item {
+    text-align: center;
+    padding: var(--space-xl);
+  }
+
+  .problem-item h3 {
+    font-size: 1.15rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .problem-item p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  .expertise-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3xl);
+    align-items: start;
+  }
+
+  .expertise-content h2 {
+    margin-bottom: var(--space-xs);
+  }
+
+  .expertise-content p {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-md);
+  }
+
+  .expertise-content .btn {
+    margin-top: var(--space-md);
+  }
+
+  .expertise-features {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .expertise-feature {
+    background: var(--light-gray);
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    border-left: 3px solid var(--accent);
+  }
+
+  .expertise-feature strong {
+    display: block;
+    color: var(--navy);
+    margin-bottom: var(--space-xs);
+    font-size: 1.05rem;
+  }
+
+  .expertise-feature p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  .trust-card {
+    padding: var(--space-lg);
+  }
+
+  .trust-card h3 {
+    color: var(--white);
+    font-size: 1.1rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .trust-card p {
+    opacity: 0.85;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 768px) {
+    .expertise-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

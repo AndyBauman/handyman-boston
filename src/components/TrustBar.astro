@@ -1,0 +1,59 @@
+---
+const items = [
+  { icon: '✓', label: '20+ Years Experience' },
+  { icon: '🛡', label: 'Fully Insured' },
+  { icon: '💲', label: 'Clear Pricing' },
+  { icon: '🏠', label: 'Respect for Your Home' },
+];
+---
+
+<section class="trust-bar" aria-label="Trust indicators">
+  <div class="container">
+    <ul class="trust-bar__list" role="list">
+      {items.map(({ icon, label }) => (
+        <li class="trust-bar__item">
+          <span class="trust-bar__icon" aria-hidden="true">{icon}</span>
+          <span class="trust-bar__label">{label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .trust-bar {
+    background: var(--lighter-gray);
+    border-bottom: 1px solid var(--border-light);
+    padding: var(--space-lg) 0;
+  }
+
+  .trust-bar__list {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-xl) var(--space-3xl);
+    list-style: none;
+  }
+
+  .trust-bar__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .trust-bar__icon {
+    font-size: 1.25rem;
+  }
+
+  .trust-bar__label {
+    font-weight: 600;
+    color: var(--navy);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 600px) {
+    .trust-bar__list {
+      gap: var(--space-md) var(--space-xl);
+    }
+  }
+</style>

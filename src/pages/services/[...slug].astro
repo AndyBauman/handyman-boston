@@ -1,0 +1,205 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import FAQAccordion from '../../components/FAQAccordion.astro';
+import CTASection from '../../components/CTASection.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  return services.map((service) => ({
+    params: { slug: service.id },
+    props: { service },
+  }));
+}
+
+const { service } = Astro.props;
+const { Content } = await render(service);
+
+const allFaqs = await getCollection('faqs');
+const relatedFaqs = allFaqs
+  .filter(f => f.data.relatedService === service.id)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const categoryMap: Record<string, string[]> = {
+  'drywall-plaster-repair': ['pricing', 'historic', 'materials', 'process'],
+  'door-repair': ['pricing', 'scheduling', 'historic', 'process'],
+  'trim-carpentry': ['pricing', 'historic', 'materials', 'process'],
+  'deck-repair': ['pricing', 'scheduling', 'materials', 'process'],
+  'condo-handyman': ['condo', 'pricing', 'scheduling', 'process'],
+  'apartment-turnover': ['apartment', 'landlord', 'pricing', 'scheduling'],
+  'punch-list': ['pricing', 'services', 'scheduling', 'process'],
+  'window-repair': ['pricing', 'historic', 'materials', 'process'],
+};
+
+const categories = categoryMap[service.id] ?? ['pricing', 'services', 'process'];
+const categoryFaqs = allFaqs
+  .filter(f => categories.includes(f.data.category))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 15);
+
+const pageFaqs = [...relatedFaqs, ...categoryFaqs]
+  .filter((f, i, arr) => arr.findIndex(x => x.id === f.id) === i)
+  .slice(0, 18);
+
+const faqItems = await Promise.all(
+  pageFaqs.map(async (faq) => ({
+    question: faq.data.question,
+    answer: faq.body ?? '',
+  }))
+);
+
+const allServices = (await getCollection('services'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .filter(s => s.id !== service.id);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: service.data.title,
+  description: service.data.description,
+  provider: { '@id': 'https://www.handyman-boston.com/#business' },
+  areaServed: {
+    '@type': 'City',
+    name: 'Boston',
+    addressRegion: 'MA',
+  },
+};
+---
+
+<BaseLayout
+  title={service.data.title}
+  description={service.data.description}
+  schema={[schema]}
+>
+  <Breadcrumbs crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Services', href: '/services/' },
+    { label: service.data.headline },
+  ]} />
+
+  <Hero
+    headline={service.data.headline}
+    subheadline={service.data.description}
+    variant="page"
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="service-layout">
+        <div class="prose">
+          <Content />
+        </div>
+        <aside class="service-sidebar">
+          <div class="sidebar-block">
+            <h3>Request an Estimate</h3>
+            <p>Tell us about your {service.data.title.replace(/ in Boston$/, '').toLowerCase()} project.</p>
+            <a href="/contact/" class="btn btn--primary" style="width: 100%;">Get Free Estimate</a>
+            <a href={`tel:6175550147`} class="btn btn--secondary" style="width: 100%; margin-top: var(--space-sm);">Call (617) 555-0147</a>
+          </div>
+          <div class="sidebar-block">
+            <h3>Other Services</h3>
+            <ul class="sidebar-links">
+              {allServices.slice(0, 6).map((s) => (
+                <li><a href={`/services/${s.id}/`}>{s.data.title.replace(/ in Boston$/, '')}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div class="sidebar-block">
+            <h3>Service Areas</h3>
+            <ul class="sidebar-links">
+              <li><a href="/areas/boston/">Boston</a></li>
+              <li><a href="/areas/cambridge/">Cambridge</a></li>
+              <li><a href="/areas/somerville/">Somerville</a></li>
+              <li><a href="/areas/brookline/">Brookline</a></li>
+              <li><a href="/areas/newton/">Newton</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  {faqItems.length > 0 && (
+    <section class="section section--gray">
+      <div class="container">
+        <div class="section-header">
+          <h2>Frequently Asked Questions</h2>
+          <hr class="divider divider--center" />
+        </div>
+        <FAQAccordion faqs={faqItems} showSchema={true} />
+      </div>
+    </section>
+  )}
+
+  <CTASection
+    headline={`Need ${service.data.title.replace(/ in Boston$/, '')}?`}
+    text="Get a clear estimate before the work begins. Professional repairs without the hassle."
+  />
+</BaseLayout>
+
+<style>
+  .service-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: var(--space-3xl);
+    align-items: start;
+  }
+
+  .service-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    position: sticky;
+    top: 80px;
+  }
+
+  .sidebar-block {
+    background: var(--light-gray);
+    padding: var(--space-xl);
+    border-radius: var(--radius-lg);
+  }
+
+  .sidebar-block h3 {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: var(--space-md);
+    color: var(--navy);
+  }
+
+  .sidebar-block p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-md);
+  }
+
+  .sidebar-links {
+    list-style: none;
+  }
+
+  .sidebar-links li {
+    margin-bottom: var(--space-sm);
+  }
+
+  .sidebar-links a {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+  }
+
+  .sidebar-links a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .service-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .service-sidebar {
+      position: static;
+    }
+  }
+</style>

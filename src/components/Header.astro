@@ -1,0 +1,260 @@
+---
+interface Props {
+  phone: string;
+}
+const { phone } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/services/', label: 'Services' },
+  { href: '/areas/', label: 'Service Areas' },
+  { href: '/about/', label: 'About' },
+  { href: '/reviews/', label: 'Reviews' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/faq/', label: 'FAQ' },
+  { href: '/contact/', label: 'Contact' },
+];
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+---
+
+<header class="header no-print" role="banner">
+  <div class="header__top">
+    <div class="container">
+      <span class="header__tagline">Serving Boston, Cambridge, Somerville, Brookline & Newton</span>
+      <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} class="header__phone">{phone}</a>
+    </div>
+  </div>
+  <nav class="header__nav" aria-label="Main navigation">
+    <div class="container header__nav-inner">
+      <a href="/" class="header__logo" aria-label="Handyman Boston - Home">
+        <span class="header__logo-icon" aria-hidden="true">&#9670;</span>
+        <span class="header__logo-text">
+          <strong>Handyman</strong> Boston
+        </span>
+      </a>
+      <button
+        class="header__menu-btn"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+        aria-label="Toggle menu"
+      >
+        <span class="header__menu-icon" aria-hidden="true"></span>
+      </button>
+      <ul id="nav-menu" class="header__links" role="list">
+        {navLinks.map(({ href, label }) => (
+          <li>
+            <a
+              href={href}
+              class:list={['header__link', { 'header__link--active': isActive(href) }]}
+              aria-current={isActive(href) ? 'page' : undefined}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+        <li class="header__cta-wrapper">
+          <a href="/contact/" class="btn btn--primary">Get Estimate</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<style>
+  .header__top {
+    background: var(--navy);
+    color: var(--white);
+    font-size: 0.85rem;
+    padding: var(--space-xs) 0;
+  }
+
+  .header__top .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header__tagline {
+    opacity: 0.85;
+  }
+
+  .header__phone {
+    color: var(--white);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .header__phone:hover {
+    color: var(--white);
+    opacity: 0.85;
+  }
+
+  .header__nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header__nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--space-sm);
+    padding-bottom: var(--space-sm);
+  }
+
+  .header__logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--navy);
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+  }
+
+  .header__logo:hover {
+    color: var(--navy);
+  }
+
+  .header__logo-icon {
+    color: var(--accent);
+    font-size: 1.1rem;
+  }
+
+  .header__logo-text strong {
+    font-weight: 700;
+  }
+
+  .header__links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    list-style: none;
+  }
+
+  .header__link {
+    display: block;
+    padding: var(--space-sm) var(--space-sm);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    transition: color var(--transition), background var(--transition);
+  }
+
+  .header__link:hover {
+    color: var(--accent);
+  }
+
+  .header__link--active {
+    color: var(--accent);
+  }
+
+  .header__cta-wrapper {
+    margin-left: var(--space-sm);
+  }
+
+  .header__cta-wrapper .btn {
+    padding: 0.6rem 1.25rem;
+    font-size: 0.85rem;
+  }
+
+  .header__menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--space-sm);
+  }
+
+  .header__menu-icon,
+  .header__menu-icon::before,
+  .header__menu-icon::after {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--charcoal);
+    transition: all 200ms ease;
+  }
+
+  .header__menu-icon {
+    position: relative;
+  }
+
+  .header__menu-icon::before,
+  .header__menu-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+
+  .header__menu-icon::before { top: -7px; }
+  .header__menu-icon::after { top: 7px; }
+
+  @media (max-width: 960px) {
+    .header__menu-btn {
+      display: block;
+    }
+
+    .header__links {
+      display: none;
+      flex-direction: column;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-md);
+      gap: 0;
+    }
+
+    .header__links.is-open {
+      display: flex;
+    }
+
+    .header__link {
+      padding: var(--space-sm) var(--space-md);
+      width: 100%;
+    }
+
+    .header__cta-wrapper {
+      margin-left: 0;
+      margin-top: var(--space-sm);
+      width: 100%;
+    }
+
+    .header__cta-wrapper .btn {
+      width: 100%;
+    }
+
+    .header__nav-inner {
+      position: relative;
+    }
+
+    .header__tagline {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const btn = document.querySelector('.header__menu-btn');
+  const menu = document.querySelector('#nav-menu');
+  if (btn && menu) {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!expanded));
+      menu.classList.toggle('is-open');
+    });
+  }
+</script>

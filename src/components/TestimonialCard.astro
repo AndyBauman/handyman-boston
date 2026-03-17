@@ -1,0 +1,75 @@
+---
+interface Props {
+  name: string;
+  location: string;
+  rating: number;
+  quote: string;
+  service: string;
+}
+
+const { name, location, rating, quote, service } = Astro.props;
+const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+---
+
+<div class="testimonial card">
+  <div class="testimonial__stars" aria-label={`${rating} out of 5 stars`}>{stars}</div>
+  <blockquote class="testimonial__quote">
+    <p>"{quote}"</p>
+  </blockquote>
+  <div class="testimonial__author">
+    <strong>{name}</strong>
+    <span>{location}</span>
+  </div>
+  <span class="testimonial__service">{service}</span>
+</div>
+
+<style>
+  .testimonial {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .testimonial__stars {
+    color: #D4A017;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    margin-bottom: var(--space-md);
+  }
+
+  .testimonial__quote {
+    flex-grow: 1;
+  }
+
+  .testimonial__quote p {
+    font-style: italic;
+    color: var(--text-primary);
+    line-height: 1.7;
+    font-size: 0.95rem;
+  }
+
+  .testimonial__author {
+    margin-top: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .testimonial__author strong {
+    color: var(--navy);
+    font-size: 0.95rem;
+  }
+
+  .testimonial__author span {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  .testimonial__service {
+    margin-top: var(--space-sm);
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+</style>

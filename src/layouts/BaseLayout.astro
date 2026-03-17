@@ -1,0 +1,109 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  ogType?: string;
+  schema?: object[];
+}
+
+const {
+  title,
+  description,
+  canonical = Astro.url.href,
+  ogType = 'website',
+  schema = [],
+} = Astro.props;
+
+const siteName = 'Handyman Boston';
+const phone = '(617) 555-0147';
+const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
+
+const defaultSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  '@id': 'https://www.handyman-boston.com/#business',
+  name: 'Handyman Boston',
+  description: 'Professional handyman services for Boston homes, condos, and apartments. Skilled repairs for historic brownstones, triple-deckers, and modern condos.',
+  url: 'https://www.handyman-boston.com',
+  telephone: '+16175550147',
+  email: 'info@handyman-boston.com',
+  areaServed: [
+    { '@type': 'City', name: 'Boston', addressRegion: 'MA' },
+    { '@type': 'City', name: 'Cambridge', addressRegion: 'MA' },
+    { '@type': 'City', name: 'Somerville', addressRegion: 'MA' },
+    { '@type': 'City', name: 'Brookline', addressRegion: 'MA' },
+    { '@type': 'City', name: 'Newton', addressRegion: 'MA' },
+  ],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Boston',
+    addressRegion: 'MA',
+    addressCountry: 'US',
+  },
+  priceRange: '$$',
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '07:00',
+      closes: '18:00',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: 'Saturday',
+      opens: '08:00',
+      closes: '14:00',
+    },
+  ],
+};
+
+const allSchemas = [defaultSchema, ...schema];
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+
+  <meta property="og:type" content={ogType} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:site_name" content={siteName} />
+  <meta property="og:locale" content="en_US" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+
+  <meta name="geo.region" content="US-MA" />
+  <meta name="geo.placename" content="Boston" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  {allSchemas.map((s) => (
+    <script type="application/ld+json" set:html={JSON.stringify(s)} />
+  ))}
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <Header phone={phone} />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer phone={phone} />
+</body>
+</html>

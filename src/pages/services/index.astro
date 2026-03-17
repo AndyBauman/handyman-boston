@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import CTASection from '../../components/CTASection.astro';
+import { getCollection } from 'astro:content';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Handyman Services in Boston"
+  description="Professional handyman services for Boston homes, condos, and apartments. Drywall repair, door repair, trim carpentry, deck maintenance, and more. Licensed & insured."
+>
+  <Breadcrumbs crumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Services' },
+  ]} />
+
+  <Hero
+    headline="Our Handyman Services"
+    subheadline="Skilled repair and maintenance for Boston homes, condos, and apartments. From plaster repair to deck maintenance, we handle the work that keeps your property in top shape."
+    variant="page"
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid--3">
+        {services.map((service) => (
+          <ServiceCard
+            title={service.data.title}
+            description={service.data.description}
+            href={`/services/${service.id}/`}
+            icon={service.data.icon}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--gray">
+    <div class="container container--narrow">
+      <h2 class="text-center">Not Sure What You Need?</h2>
+      <hr class="divider divider--center" />
+      <p class="text-center text-secondary" style="margin-top: var(--space-md); margin-bottom: var(--space-xl);">
+        Many of our clients have a list of small repairs rather than one big project. That's perfectly fine — we encourage it. Tell us what needs fixing and we'll sort out the best approach.
+      </p>
+      <div class="text-center">
+        <a href="/contact/" class="btn btn--primary btn--large">Describe Your Project</a>
+      </div>
+    </div>
+  </section>
+
+  <CTASection />
+</BaseLayout>
